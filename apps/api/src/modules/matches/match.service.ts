@@ -295,6 +295,9 @@ export class MatchService {
     return { updatedCount: targetIds.size }
   }
 
+  /**
+   * Cancels a match. Present and absent answers stay, so the match can be restored.
+   */
   async cancel(
     organizationId: string,
     userId: string,

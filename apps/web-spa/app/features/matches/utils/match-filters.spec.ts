@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Match } from '../../../lib/rosti-api'
-import { getMatchesListHref, shouldShowMatchResult } from './match-filters'
+import { getMatchesListHref, isPastMatch, isUpcomingMatch, shouldShowMatchResult } from './match-filters'
 
 function buildMatch(overrides: Partial<Match> = {}): Match {
   return {
@@ -67,5 +67,25 @@ describe('getMatchesListHref', () => {
 
   it('opens the past tab for a played match', () => {
     expect(getMatchesListHref(buildMatch({ status: 'played' }), now)).toBe('/matches?tab=past')
+  })
+
+  it('keeps a cancelled match that has not started in the upcoming list', () => {
+    const inputMatch = buildMatch({
+      status: 'cancelled',
+      startsAt: '2026-09-22T18:00:00.000Z',
+    })
+    expect(isUpcomingMatch(inputMatch, now)).toBe(true)
+    expect(isPastMatch(inputMatch, now)).toBe(false)
+    expect(getMatchesListHref(inputMatch, now)).toBe('/matches?tab=upcoming')
+  })
+
+  it('keeps a cancelled match that already started in the past list', () => {
+    const inputMatch = buildMatch({
+      status: 'cancelled',
+      startsAt: '2026-09-21T17:00:00.000Z',
+    })
+    expect(isUpcomingMatch(inputMatch, now)).toBe(false)
+    expect(isPastMatch(inputMatch, now)).toBe(true)
+    expect(getMatchesListHref(inputMatch, now)).toBe('/matches?tab=past')
   })
 })

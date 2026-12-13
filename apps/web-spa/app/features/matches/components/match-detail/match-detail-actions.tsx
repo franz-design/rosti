@@ -14,6 +14,7 @@ interface MatchDetailActionsProps {
   status: Match['status']
   disabled?: boolean
   onRename: () => void
+  onUncancel: () => void
   onReopen: () => void
   onMarkPlayed: () => void
   onCancel: () => void
@@ -24,6 +25,7 @@ export function MatchDetailActions({
   status,
   disabled,
   onRename,
+  onUncancel,
   onReopen,
   onMarkPlayed,
   onCancel,
@@ -31,11 +33,12 @@ export function MatchDetailActions({
 }: MatchDetailActionsProps) {
   const { t } = useTranslation()
   const showRename = status !== 'cancelled'
+  const showUncancel = status === 'cancelled'
   const showReopen = status !== 'scheduled'
   const showMarkPlayed = status !== 'played'
   const showCancel = status !== 'cancelled'
   const showDelete = Boolean(onDelete)
-  const hasPrimaryActions = showRename || showReopen || showMarkPlayed
+  const hasPrimaryActions = showRename || showUncancel || showReopen || showMarkPlayed
   const hasDestructiveActions = showCancel || showDelete
 
   return (
@@ -47,6 +50,9 @@ export function MatchDetailActions({
       <DropdownMenuContent align="end" className="min-w-52">
         {showRename ? (
           <DropdownMenuItem onClick={onRename}>{t('matches.rename')}</DropdownMenuItem>
+        ) : null}
+        {showUncancel ? (
+          <DropdownMenuItem onClick={onUncancel}>{t('matches.uncancel')}</DropdownMenuItem>
         ) : null}
         {showReopen ? (
           <DropdownMenuItem onClick={onReopen}>{t('matches.reopen')}</DropdownMenuItem>

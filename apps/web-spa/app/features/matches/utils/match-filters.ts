@@ -5,10 +5,12 @@ function getStartTime(match: Match): number {
 }
 
 /**
- * A scheduled match that has not started yet.
+ * A match that has not started yet.
+ * A cancelled match stays here, with its answers, until its start time has passed.
  */
 export function isUpcomingMatch(match: Match, now: number = Date.now()): boolean {
-  return match.status === 'scheduled' && getStartTime(match) >= now
+  if (getStartTime(match) < now) return false
+  return match.status === 'scheduled' || match.status === 'cancelled'
 }
 
 /**
@@ -45,7 +47,7 @@ export function listPastMatches(matches: Match[], now: number = Date.now()): Mat
 }
 
 /**
- * Next scheduled match, if any.
+ * Next match that has not started, including a cancelled one.
  */
 export function getNextMatch(matches: Match[], now: number = Date.now()): Match | undefined {
   return listUpcomingMatches(matches, now)[0]

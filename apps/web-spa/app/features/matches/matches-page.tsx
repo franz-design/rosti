@@ -35,6 +35,10 @@ export default function MatchesPage() {
 
   const upcoming = useMemo(() => listUpcomingMatches(matches), [matches])
   const past = useMemo(() => listPastMatches(matches), [matches])
+  const deletableUpcoming = useMemo(
+    () => upcoming.filter((match) => match.status === 'scheduled'),
+    [upcoming],
+  )
 
   const invalidate = () => {
     void queryClient.invalidateQueries({ queryKey: ['matches', orgId] })
@@ -44,6 +48,16 @@ export default function MatchesPage() {
     mutationFn: (matchId: string) => rostiApi.cancelMatch(orgId!, matchId),
     onSuccess: () => {
       toast.success(t('matches.cancelSuccess'))
+      invalidate()
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
+
+  const uncancel = useMutation({
+    mutationFn: (matchId: string) =>
+      rostiApi.setMatchStatus(orgId!, matchId, { status: 'scheduled' }),
+    onSuccess: () => {
+      toast.success(t('matches.uncancelSuccess'))
       invalidate()
     },
     onError: (e: Error) => toast.error(e.message),
@@ -99,7 +113,7 @@ export default function MatchesPage() {
       <Tabs value={listTab} onValueChange={setListTab} className="gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <MatchesTabsList />
-          {listTab === 'upcoming' && isClubAdmin && upcoming.length > 0 ? (
+          {listTab === 'upcoming' && isClubAdmin && deletableUpcoming.length > 0 ? (
             <Button variant="destructive" onClick={() => setIsDeleteAllOpen(true)}>
               {t('matches.deleteAll')}
             </Button>
@@ -122,6 +136,7 @@ export default function MatchesPage() {
                 match={match}
                 onPostpone={setPostponeMatch}
                 onCancel={(matchId) => cancel.mutate(matchId)}
+                onUncancel={(matchId) => uncancel.mutate(matchId)}
                 onDelete={isClubAdmin ? setMatchToDelete : undefined}
               />
             )}
@@ -166,7 +181,7 @@ export default function MatchesPage() {
       <DeleteMatchesDialog
         open={isDeleteAllOpen}
         scope="all"
-        count={upcoming.length}
+        count={deletableUpcoming.length}
         isPending={removeAll.isPending}
         onOpenChange={setIsDeleteAllOpen}
         onConfirm={() => removeAll.mutate()}

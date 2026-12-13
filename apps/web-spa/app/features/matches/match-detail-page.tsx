@@ -291,6 +291,15 @@ export default function MatchDetailPage() {
     onError: (e: Error) => toast.error(e.message),
   })
 
+  const uncancel = useMutation({
+    mutationFn: () => rostiApi.setMatchStatus(orgId!, matchId!, { status: 'scheduled' }),
+    onSuccess: () => {
+      toast.success(t('matches.uncancelSuccess'))
+      invalidate()
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
+
   const removeMatch = useMutation({
     mutationFn: () => rostiApi.deleteMatch(orgId!, matchId!),
     onSuccess: () => {
@@ -467,13 +476,18 @@ export default function MatchDetailPage() {
               attendancesLoaded ? presentPlayers.length : (match.presentCount ?? 0)
             }
             canManage={isClubAdmin}
-            isStatusPending={cancel.isPending || setStatus.isPending || removeMatch.isPending}
+            isStatusPending={
+              cancel.isPending || uncancel.isPending || setStatus.isPending || removeMatch.isPending
+            }
             onRename={() => setIsRenameOpen(true)}
+            onUncancel={() => uncancel.mutate()}
             onReopen={() => setIsReopenOpen(true)}
             onMarkPlayed={() => setStatus.mutate({ status: 'played' })}
             onCancel={() => cancel.mutate()}
             onDelete={
-              isClubAdmin && isUpcomingMatch(match) ? () => setIsDeleteOpen(true) : undefined
+              isClubAdmin && isUpcomingMatch(match) && match.status === 'scheduled'
+                ? () => setIsDeleteOpen(true)
+                : undefined
             }
           />
           <MatchDetailTabsList unreadMessageCount={unreadMessageCount} />

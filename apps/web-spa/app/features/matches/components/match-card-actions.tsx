@@ -13,11 +13,19 @@ interface MatchCardActionsProps {
   match: Match
   onPostpone: (match: Match) => void
   onCancel: (matchId: string) => void
+  onUncancel: (matchId: string) => void
   onDelete?: (match: Match) => void
 }
 
-export function MatchCardActions({ match, onPostpone, onCancel, onDelete }: MatchCardActionsProps) {
+export function MatchCardActions({
+  match,
+  onPostpone,
+  onCancel,
+  onUncancel,
+  onDelete,
+}: MatchCardActionsProps) {
   const { t } = useTranslation()
+  const isCancelled = match.status === 'cancelled'
 
   return (
     <DropdownMenu>
@@ -27,34 +35,47 @@ export function MatchCardActions({ match, onPostpone, onCancel, onDelete }: Matc
         <MoreVertical className="size-4" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-44">
-        <DropdownMenuItem
-          onClick={(e) => {
-            e.preventDefault()
-            onPostpone(match)
-          }}
-        >
-          {t('matches.postpone')}
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          variant="destructive"
-          onClick={(e) => {
-            e.preventDefault()
-            onCancel(match.id)
-          }}
-        >
-          {t('matches.cancel')}
-        </DropdownMenuItem>
-        {onDelete ? (
+        {isCancelled ? (
           <DropdownMenuItem
-            variant="destructive"
             onClick={(e) => {
               e.preventDefault()
-              onDelete(match)
+              onUncancel(match.id)
             }}
           >
-            {t('matches.delete')}
+            {t('matches.uncancel')}
           </DropdownMenuItem>
-        ) : null}
+        ) : (
+          <>
+            <DropdownMenuItem
+              onClick={(e) => {
+                e.preventDefault()
+                onPostpone(match)
+              }}
+            >
+              {t('matches.postpone')}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              variant="destructive"
+              onClick={(e) => {
+                e.preventDefault()
+                onCancel(match.id)
+              }}
+            >
+              {t('matches.cancel')}
+            </DropdownMenuItem>
+            {onDelete ? (
+              <DropdownMenuItem
+                variant="destructive"
+                onClick={(e) => {
+                  e.preventDefault()
+                  onDelete(match)
+                }}
+              >
+                {t('matches.delete')}
+              </DropdownMenuItem>
+            ) : null}
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   )

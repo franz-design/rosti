@@ -15,6 +15,7 @@ interface MatchDetailHeaderProps {
   canManage: boolean
   isStatusPending?: boolean
   onRename: () => void
+  onUncancel: () => void
   onReopen: () => void
   onMarkPlayed: () => void
   onCancel: () => void
@@ -27,6 +28,7 @@ export function MatchDetailHeader({
   canManage,
   isStatusPending,
   onRename,
+  onUncancel,
   onReopen,
   onMarkPlayed,
   onCancel,
@@ -112,6 +114,7 @@ export function MatchDetailHeader({
               status={match.status}
               disabled={isStatusPending}
               onRename={onRename}
+              onUncancel={onUncancel}
               onReopen={onReopen}
               onMarkPlayed={onMarkPlayed}
               onCancel={onCancel}

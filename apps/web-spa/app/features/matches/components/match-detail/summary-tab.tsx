@@ -51,7 +51,9 @@ export function SummaryTab({
 }: SummaryTabProps) {
   const { t } = useTranslation()
   const presentPlayers = attendanceGroups.present
-  const showAttendance = match.status === 'scheduled'
+  const isCancelled = match.status === 'cancelled'
+  const showAttendance = match.status === 'scheduled' || isCancelled
+  const canEditAttendance = match.status === 'scheduled'
   const lineupButton = canManageComposition ? (
     <Button variant="outline" onClick={onEditLineup}>
       {t(
@@ -74,10 +76,12 @@ export function SummaryTab({
 
       {showAttendance ? (
         <div className="flex flex-col items-stretch gap-4">
-          <section className="flex flex-col lg:flex-row justify-between gap-2 lg:gap-6 items-center rounded-xl lg:border bg-card lg:p-4">
-            <p className="text-lg font-medium">{t('matches.detail.rsvp.question')}</p>
-            <RsvpButtons status={myAttendance?.status} onPresent={onPresent} onAbsent={onAbsent} />
-          </section>
+          {canEditAttendance ? (
+            <section className="flex flex-col lg:flex-row justify-between gap-2 lg:gap-6 items-center rounded-xl lg:border bg-card lg:p-4">
+              <p className="text-lg font-medium">{t('matches.detail.rsvp.question')}</p>
+              <RsvpButtons status={myAttendance?.status} onPresent={onPresent} onAbsent={onAbsent} />
+            </section>
+          ) : null}
 
           <section className="flex flex-col rounded-xl border bg-card">
             <div className="flex items-center justify-between gap-3 border-b p-2 pl-4">
@@ -140,7 +144,7 @@ export function SummaryTab({
       </section>
 
       {showAttendance ? (
-        canManageComposition ? (
+        canManageComposition && canEditAttendance ? (
           <AttendanceManager
             players={sortedAttendances}
             onSetStatus={onSetStatus}
