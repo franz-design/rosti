@@ -54,6 +54,7 @@ export function SummaryTab({
   const isCancelled = match.status === 'cancelled'
   const showAttendance = match.status === 'scheduled' || isCancelled
   const canEditAttendance = match.status === 'scheduled'
+  const canEditPlayedAttendance = canManageComposition && match.status === 'played'
   const lineupButton = canManageComposition ? (
     <Button variant="outline" onClick={onEditLineup}>
       {t(
@@ -79,7 +80,11 @@ export function SummaryTab({
           {canEditAttendance ? (
             <section className="flex flex-col lg:flex-row justify-between gap-2 lg:gap-6 items-center rounded-xl lg:border bg-card lg:p-4">
               <p className="text-lg font-medium">{t('matches.detail.rsvp.question')}</p>
-              <RsvpButtons status={myAttendance?.status} onPresent={onPresent} onAbsent={onAbsent} />
+              <RsvpButtons
+                status={myAttendance?.status}
+                onPresent={onPresent}
+                onAbsent={onAbsent}
+              />
             </section>
           ) : null}
 
@@ -166,6 +171,24 @@ export function SummaryTab({
             />
           </>
         )
+      ) : null}
+
+      {canEditPlayedAttendance ? (
+        <section className="space-y-3">
+          <div>
+            <h2 className="text-base font-medium">{t('matches.detail.attendance.manageTitle')}</h2>
+            <p className="text-sm text-muted-foreground">
+              {t('matches.detail.attendance.manageHint')}
+            </p>
+          </div>
+          <AttendanceManager
+            players={sortedAttendances}
+            onSetStatus={onSetStatus}
+            statsByUserId={showMatchResult ? statDrafts : undefined}
+            goalsLabel={t('matches.detail.summary.goals')}
+            assistsLabel={t('matches.detail.summary.assists')}
+          />
+        </section>
       ) : null}
     </>
   )

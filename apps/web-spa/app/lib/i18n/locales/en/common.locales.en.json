@@ -364,6 +364,7 @@
         "pending": "Pending",
         "absent": "Absent",
         "empty": "No players in this group.",
+        "manageTitle": "Attendance",
         "manageHint": "Set each player's attendance, before or after the match.",
         "markPresent": "Present",
         "markAbsent": "Absent",
