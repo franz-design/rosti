@@ -364,6 +364,7 @@
         "pending": "En attente",
         "absent": "Absents",
         "empty": "Aucun joueur dans cette catégorie.",
+        "manageTitle": "Présences",
         "manageHint": "Définis la présence de chaque joueur, avant ou après le match.",
         "markPresent": "Présent",
         "markAbsent": "Absent",
